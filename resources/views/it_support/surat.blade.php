@@ -58,11 +58,14 @@
 
     // Cari urutan report ini di antara laporan bulan itu
     $currentIndex = $monthlyCount->search($report->id) + 1;
+    
+    // Tentukan kode cabang berdasarkan location
+    $branchCode = $report->location->branch_code ?? 'SJM';
 @endphp
 
     <h2>SURAT PERINTAH TUGAS</h2>
     <p class="text-center">
-    No : {{ sprintf('%03d/IT/SJM/%s/%s', $currentIndex, $bulan, $tahun) }}
+    No : {{ sprintf('%03d/IT/%s/%s/%s', $currentIndex, $branchCode, $bulan, $tahun) }}
 </p>
 
     <p>Dengan surat ini diperintahkan kepada petugas-petugas berikut ini:</p>

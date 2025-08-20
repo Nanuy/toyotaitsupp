@@ -51,6 +51,15 @@
             </a>
         </li>
         
+
+        <!-- Asset Management Menu -->
+        <li class="nav-item">
+            <a class="nav-link" href="{{ route('superadmin.assets.index') }}">
+                <i class="fas fa-laptop"></i>
+                <span>Manajemen Asset</span>
+            </a>
+        </li>
+        
         <li class="nav-item">
             <!-- Dalam sidebar navigation -->
             <li class="nav-item">
@@ -62,10 +71,16 @@
                     <div class="bg-white py-2 collapse-inner rounded">
                         <h6 class="collapse-header">Kelola Data:</h6>
                         <a class="collapse-item" href="{{ route('superadmin.manage.categories') }}">
-                            <i class="fas fa-tags"></i> Kategori
+                            <i class="fas fa-tags"></i> Kategori & Kode Item
                         </a>
                         <a class="collapse-item" href="{{ route('superadmin.manage.branches') }}">
                             <i class="fas fa-map-marker-alt"></i> Cabang
+                        </a>
+                        <a class="collapse-item" href="{{ route('superadmin.items.create') }}">
+                            <i class="fas fa-plus-circle"></i> Input Code
+                        </a>
+                        <a class="collapse-item" href="{{ route('superadmin.items.index') }}">
+                            <i class="fas fa-edit"></i> Edit Code
                         </a>
                     </div>
                 </div>

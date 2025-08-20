@@ -50,21 +50,18 @@ class SuperadminController extends Controller
         
         // Validasi request
         if ($request->has('use_saved_signature') && $request->use_saved_signature == '1') {
-            // Menggunakan tanda tangan yang tersimpan
             $request->validate([
                 'use_saved_signature' => 'required|in:1',
             ]);
         } else {
-            // Menggunakan tanda tangan yang baru digambar
             $request->validate([
-                'signature' => 'required|string', // base64 image
+                'signature' => 'required|string',
             ]);
         }
 
         $userId = Auth::id();
         $user = Auth::user();
         
-        // Verifikasi bahwa user adalah superadmin
         if ($user->role !== 'superadmin') {
             return response()->json([
                 'status' => false,
@@ -76,31 +73,41 @@ class SuperadminController extends Controller
         $filename = '';
         
         if ($request->has('use_saved_signature') && $request->use_saved_signature == '1') {
-            // Gunakan tanda tangan yang tersimpan di profil user
             if (!$user->signature_path) {
                 return redirect()->back()->with('error', 'Anda belum memiliki tanda tangan tersimpan.');
             }
             $filename = $user->signature_path;
         } else {
-            // Decode base64 image dari tanda tangan yang baru digambar
             $base64Image = $request->signature;
             $image = str_replace('data:image/png;base64,', '', $base64Image);
             $image = str_replace(' ', '+', $image);
             $imageData = base64_decode($image);
 
-            // Simpan file ke storage
             $filename = 'signatures/ttd_superadmin_' . $userId . '_report_' . $report->id . '.png';
             Storage::disk('public')->put($filename, $imageData);
             
-            // Jika user belum memiliki tanda tangan tersimpan, tanyakan apakah ingin menyimpannya
             if (!$user->signature_path && $request->has('save_for_later') && $request->save_for_later == '1') {
                 $user->signature_path = $filename;
                 $user->save();
             }
         }
 
-        // Simpan atau update di tabel signatures
-        $signature = Signature::updateOrCreate(
+        // Selalu buat signature untuk kedua role (superadmin dan it_supp)
+        // Signature sebagai IT Support
+        Signature::updateOrCreate(
+            [
+                'report_id' => $report->id,
+                'user_id' => $userId,
+                'role' => 'it_supp',
+            ],
+            [
+                'signature_path' => $filename,
+                'signed_at' => now(),
+            ]
+        );
+        
+        // Signature sebagai IT Manager/Superadmin
+        Signature::updateOrCreate(
             [
                 'report_id' => $report->id,
                 'user_id' => $userId,
@@ -111,8 +118,8 @@ class SuperadminController extends Controller
                 'signed_at' => now(),
             ]
         );
-
-        return redirect()->back()->with('success', 'Tanda tangan superadmin berhasil disimpan.');
+        
+        return redirect()->back()->with('success', 'Tanda tangan berhasil disimpan sebagai IT Support dan IT Manager.');
     }
     
     /**
@@ -180,15 +187,35 @@ class SuperadminController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255|unique:locations,name',
-            'category' => 'required|in:SJM,Non SJM'
+            'category' => 'required|in:SJM,Non SJM',
+            'branch_code' => 'nullable|string|max:10|unique:locations,branch_code'
         ]);
         
         Location::create([
             'name' => $request->name,
-            'category' => $request->category
+            'category' => $request->category,
+            'branch_code' => $request->branch_code
         ]);
         
         return redirect()->back()->with('success', 'Cabang berhasil ditambahkan!');
+    }
+    
+    public function updateBranch(Request $request, $id)
+    {
+        $request->validate([
+            'name' => 'required|string|max:255|unique:locations,name,' . $id,
+            'category' => 'required|in:SJM,Non SJM',
+            'branch_code' => 'nullable|string|max:10|unique:locations,branch_code,' . $id
+        ]);
+        
+        $location = Location::findOrFail($id);
+        $location->update([
+            'name' => $request->name,
+            'category' => $request->category,
+            'branch_code' => $request->branch_code
+        ]);
+        
+        return redirect()->back()->with('success', 'Cabang berhasil diperbarui!');
     }
     
     /**
@@ -245,24 +272,6 @@ class SuperadminController extends Controller
         return redirect()->back()->with('success', 'Kategori berhasil diperbarui!');
     }
     
-    /**
-     * Mengupdate cabang
-     */
-    public function updateBranch(Request $request, $id)
-    {
-        $request->validate([
-            'name' => 'required|string|max:255|unique:locations,name,' . $id,
-            'category' => 'required|in:SJM,Non SJM'
-        ]);
-        
-        $location = Location::findOrFail($id);
-        $location->update([
-            'name' => $request->name,
-            'category' => $request->category
-        ]);
-        
-        return redirect()->back()->with('success', 'Cabang berhasil diperbarui!');
-    }
     
     /**
      * Menghapus cabang
@@ -278,5 +287,126 @@ class SuperadminController extends Controller
         
         $location->delete();
         return redirect()->back()->with('success', 'Cabang berhasil dihapus!');
+    }
+
+    /**
+     * Superadmin menerima laporan dan otomatis assign sebagai IT Support
+     */
+    public function acceptReport(Request $request, $id)
+    {
+        $report = Report::findOrFail($id);
+    
+        if ($report->status !== 'waiting') {
+            return back()->with('error', 'Laporan sudah diambil.');
+        }
+    
+        $report->status = 'accepted';
+        $report->save();
+    
+        // Tambah superadmin sebagai IT Support yang menangani
+        $report->itSupports()->attach(Auth::id());
+    
+        return back()->with('success', 'Laporan berhasil diterima oleh Superadmin.');
+    }
+
+    /**
+     * Tampilkan halaman form pemeriksaan perangkat IT untuk superadmin
+     */
+    public function showFormPemeriksaan($id)
+    {
+        $report = Report::findOrFail($id);
+        
+        // Verifikasi akses - superadmin bisa akses semua laporan yang accepted
+        if ($report->status !== 'accepted') {
+            return redirect()->back()->with('error', 'Laporan belum diterima.');
+        }
+        
+        return view('superadmin.form_pemeriksaan', compact('report'));
+    }
+
+    /**
+     * Generate Surat Pemeriksaan Perangkat IT untuk superadmin
+     */
+    public function generateSuratPemeriksaan($id)
+    {
+        $report = Report::with(['item', 'location', 'itSupports', 'signatures', 'details', 'inspection'])->findOrFail($id);
+    
+        if ($report->status !== 'accepted') {
+            return back()->with('error', 'Surat pemeriksaan hanya bisa dicetak setelah laporan di-accept.');
+        }
+    
+        // Cek apakah data inspection sudah lengkap
+        if (!$report->inspection || !$report->inspection->merek_tipe || !$report->inspection->dampak_ditimbulkan || !$report->inspection->tindakan_dilakukan || !$report->inspection->rekomendasi_teknis || !$report->inspection->spesifikasi_pengadaan) {
+            return back()->with('error', 'Data pemeriksaan belum lengkap. Silakan lengkapi form pemeriksaan terlebih dahulu.');
+        }
+    
+        // Generate nomor surat berdasarkan urutan bulan
+        $currentMonth = now()->month;
+        $currentYear = now()->year;
+    
+        $monthlyCount = Report::whereMonth('created_at', $currentMonth)
+            ->whereYear('created_at', $currentYear)
+            ->orderBy('created_at')
+            ->pluck('id');
+        
+        $currentIndex = $monthlyCount->search($report->id) + 1;
+        $bulan = str_pad($currentMonth, 2, '0', STR_PAD_LEFT);
+        $tahun = $currentYear;
+    
+        // Tentukan kode cabang berdasarkan location
+        $branchCode = $report->location->branch_code ?? 'HO';
+        
+        $tanggalSurat = now()->translatedFormat('d F Y');
+        $signatures = $report->signatures->keyBy('role');
+    
+        $pdf = Pdf::loadView('superadmin.surat_pemeriksaan', [
+            'report' => $report,
+            'signatures' => $signatures,
+            'tanggalSurat' => $tanggalSurat,
+            'currentIndex' => $currentIndex,
+            'bulan' => $bulan,
+            'tahun' => $tahun,
+            'branchCode' => $branchCode
+        ]);
+    
+        return $pdf->stream('surat_pemeriksaan_' . $report->id . '.pdf');
+    }
+
+    /**
+     * Simpan data pemeriksaan untuk superadmin
+     */
+    public function storeInspectionData(Request $request, $id)
+    {
+        $request->validate([
+            'merek_tipe' => 'nullable|string|max:255',
+            'dampak_ditimbulkan' => 'nullable|string',
+            'tindakan_dilakukan' => 'nullable|string',
+            'rekomendasi_teknis' => 'nullable|string',
+            'spesifikasi_pengadaan' => 'nullable|string|max:255',
+        ]);
+    
+        $report = Report::findOrFail($id);
+        
+        // Superadmin dapat mengupdate data pemeriksaan untuk semua laporan yang accepted
+        if ($report->status !== 'accepted') {
+            return redirect()->back()->with('error', 'Laporan belum diterima.');
+        }
+    
+        // Simpan atau update data inspection
+        $inspection = $report->inspection()->updateOrCreate(
+            ['report_id' => $report->id],
+            [
+                'merek_tipe' => $request->merek_tipe,
+                'dampak_ditimbulkan' => $request->dampak_ditimbulkan,
+                'tindakan_dilakukan' => $request->tindakan_dilakukan,
+                'rekomendasi_teknis' => $request->rekomendasi_teknis,
+                'spesifikasi_pengadaan' => $request->spesifikasi_pengadaan,
+                'inspector_id' => auth()->id(),
+                'inspection_date' => now(),
+                'status' => 'completed'
+            ]
+        );
+    
+        return redirect()->back()->with('success', 'Data pemeriksaan berhasil disimpan.');
     }
 }

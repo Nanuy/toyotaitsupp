@@ -199,7 +199,7 @@ details[open] summary {
             <div class="card-body">
                 {{-- Accept Button --}}
                 @if ($report->status === 'waiting')
-                    <form action="{{ route('report.accept', $report->id) }}" method="POST" class="mb-4">
+                    <form action="{{ route('it.accept', $report->id) }}" method="POST" class="mb-4">
                         @csrf
                         @if(isset($allITSupports) && $allITSupports->count() > 1)
                             <div class="mb-3">
@@ -239,62 +239,6 @@ details[open] summary {
 
                 {{-- Add Detail Form --}}
 @if ($report->status === 'accepted')
-    <!-- Form Data Pemeriksaan -->
-    <div class="card mt-4">
-        <div class="card-header">
-            <h6 class="m-0 font-weight-bold text-primary">Data Pemeriksaan Perangkat IT</h6>
-        </div>
-        <div class="card-body">
-            <form action="{{ route('report.update-inspection', $report->id) }}" method="POST">
-                @csrf
-                @method('PUT')
-                
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label>Merek / Tipe</label>
-                            <input type="text" class="form-control" name="merek_tipe" 
-                                   value="{{ $report->merek_tipe }}" placeholder="Contoh: All BP">
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label>Dampak Ditimbulkan</label>
-                            <textarea class="form-control" name="dampak_ditimbulkan" rows="2" 
-                                      placeholder="Contoh: Susah absen">{{ $report->dampak_ditimbulkan }}</textarea>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label>Tindakan Yang Dilakukan</label>
-                            <textarea class="form-control" name="tindakan_dilakukan" rows="3" 
-                                      placeholder="Contoh: Laporan masuk, Pengadaan ms office baru">{{ $report->tindakan_dilakukan }}</textarea>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="form-group">
-                            <label>Rekomendasi Teknis</label>
-                            <textarea class="form-control" name="rekomendasi_teknis" rows="2" 
-                                      placeholder="Contoh: Pembelian Mesin absen baru">{{ $report->rekomendasi_teknis }}</textarea>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="form-group">
-                    <label>Spesifikasi Pengadaan</label>
-                    <input type="text" class="form-control" name="spesifikasi_pengadaan" 
-                           value="{{ $report->spesifikasi_pengadaan }}" placeholder="Contoh: Solution X903">
-                </div>
-                
-                <button type="submit" class="btn btn-primary">
-                    <i class="fas fa-save"></i> Simpan Data Pemeriksaan
-                </button>
-            </form>
-        </div>
-    </div>
 
     <div class="card mt-4">
         <div class="card-header">
@@ -304,27 +248,6 @@ details[open] summary {
         </div>
         <div class="card-body">
             {{-- Contoh Tampilan Item dengan Jumlah Laporan --}}
-            <div class="alert alert-info mb-4">
-                <h6 class="alert-heading"><i class="fas fa-info-circle me-2"></i>Contoh Tampilan:</h6>
-                <div class="row">
-                    <div class="col-md-6">
-                        <strong>User: 628xxxxx</strong>
-                        <ul class="mb-0 mt-2">
-                            <li>Keyboard (2x laporan)</li>
-                            <li>Mouse (3x laporan)</li>
-                            <li>Monitor (1x laporan)</li>
-                        </ul>
-                    </div>
-                    <div class="col-md-6">
-                        <strong>User: 629xxxxx</strong>
-                        <ul class="mb-0 mt-2">
-                            <li>Printer (4x laporan)</li>
-                            <li>CPU (2x laporan)</li>
-                            <li>Speaker (1x laporan)</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
 
             <form action="{{ route('report.addDetail', $report->id) }}" method="POST">
                 @csrf
@@ -480,7 +403,7 @@ details[open] summary {
                 {{-- Print PDF Button --}}
                 <div class="d-flex gap-2 flex-wrap">
                     @if ($report->status === 'accepted' && auth()->user()->role === 'it_supp')
-                        <a href="{{ route('report.form-pemeriksaan', $report->id) }}" 
+                        <a href="{{ route('it.form-pemeriksaan', $report->id) }}" 
                            class="btn btn-info me-2">
                             <i class="fas fa-clipboard-check me-1"></i> Form Pemeriksaan
                         </a>

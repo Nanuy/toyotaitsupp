@@ -394,10 +394,15 @@ public function markAsDone(Request $request, $id)
  */
 public function generateSuratPemeriksaan($id)
 {
-    $report = Report::with(['item', 'location', 'itSupports', 'signatures', 'details'])->findOrFail($id);
+    $report = Report::with(['item', 'location', 'itSupports', 'signatures', 'details', 'inspection'])->findOrFail($id);
 
     if ($report->status !== 'accepted') {
         return back()->with('error', 'Surat pemeriksaan hanya bisa dicetak setelah laporan di-accept.');
+    }
+
+    // Cek apakah data inspection sudah lengkap
+    if (!$report->inspection || !$report->inspection->merek_tipe || !$report->inspection->dampak_ditimbulkan || !$report->inspection->tindakan_dilakukan || !$report->inspection->rekomendasi_teknis || !$report->inspection->spesifikasi_pengadaan) {
+        return back()->with('error', 'Data pemeriksaan belum lengkap. Silakan lengkapi form pemeriksaan terlebih dahulu.');
     }
 
     // Generate nomor surat berdasarkan urutan bulan
@@ -413,6 +418,9 @@ public function generateSuratPemeriksaan($id)
     $bulan = str_pad($currentMonth, 2, '0', STR_PAD_LEFT);
     $tahun = $currentYear;
     
+    // Tentukan kode cabang berdasarkan location
+    $branchCode = $report->location->branch_code ?? 'HO';
+    
     $tanggalSurat = now()->translatedFormat('d F Y');
     $signatures = $report->signatures->keyBy('role');
 
@@ -420,7 +428,7 @@ public function generateSuratPemeriksaan($id)
         'report' => $report,
         'tanggalSurat' => $tanggalSurat,
         'signatures' => $signatures,
-        'nomorSurat' => sprintf('%03d/HO/IT/04/%s', $currentIndex, $tahun),
+        'nomorSurat' => sprintf('%03d/%s/IT/04/%s', $currentIndex, $branchCode, $tahun),
         'bulan' => $bulan,
         'tahun' => $tahun
     ]);
@@ -429,9 +437,9 @@ public function generateSuratPemeriksaan($id)
 }
 
 /**
- * Update data pemeriksaan perangkat IT
+ * Update data pemeriksaan perangkat IT ke tabel inspections
  */
-public function updateInspectionData(Request $request, $id)
+public function storeInspectionData(Request $request, $id)
 {
     $request->validate([
         'merek_tipe' => 'nullable|string|max:255',
@@ -452,15 +460,22 @@ public function updateInspectionData(Request $request, $id)
         return redirect()->back()->with('error', 'Anda tidak memiliki izin untuk mengupdate data pemeriksaan ini.');
     }
 
-    $report->update([
-        'merek_tipe' => $request->merek_tipe,
-        'dampak_ditimbulkan' => $request->dampak_ditimbulkan,
-        'tindakan_dilakukan' => $request->tindakan_dilakukan,
-        'rekomendasi_teknis' => $request->rekomendasi_teknis,
-        'spesifikasi_pengadaan' => $request->spesifikasi_pengadaan,
-    ]);
+    // Simpan atau update data inspection
+    $inspection = $report->inspection()->updateOrCreate(
+        ['report_id' => $report->id],
+        [
+            'merek_tipe' => $request->merek_tipe,
+            'dampak_ditimbulkan' => $request->dampak_ditimbulkan,
+            'tindakan_dilakukan' => $request->tindakan_dilakukan,
+            'rekomendasi_teknis' => $request->rekomendasi_teknis,
+            'spesifikasi_pengadaan' => $request->spesifikasi_pengadaan,
+            'inspector_id' => auth()->id(),
+            'inspection_date' => now(),
+            'status' => 'completed'
+        ]
+    );
 
-    return redirect()->back()->with('success', 'Data pemeriksaan berhasil disimpan.');
+    return redirect()->back()->with('success', 'Data pemeriksaan berhasil disimpan ke database inspections.');
 }
 
 /**

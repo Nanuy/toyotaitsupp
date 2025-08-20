@@ -2,6 +2,14 @@
 
 @section('title', 'Daftar Laporan Kerusakan')
 
+@push('styles')
+<style>
+.table-info {
+    background-color: #d1ecf1 !important;
+}
+</style>
+@endpush
+
 @section('content')
 <div class="container-fluid">
     <!-- Header Section -->
@@ -73,30 +81,10 @@
                     <div class="row no-gutters align-items-center">
                         <div class="col mr-2">
                             <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
-                                Total Laporan
+                                Laporan Saya
                             </div>
                             <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                {{ $reports->count() }}
-                            </div>
-                        </div>
-                        <div class="col-auto">
-                            <i class="fas fa-clipboard-list fa-2x text-gray-300"></i>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-xl-3 col-md-6 mb-4">
-            <div class="card border-left-primary shadow h-100 py-2">
-                <div class="card-body">
-                    <div class="row no-gutters align-items-center">
-                        <div class="col mr-2">
-                            <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
-                                Hari Ini
-                            </div>
-                            <div class="h5 mb-0 font-weight-bold text-gray-800">
-                                {{ $reports->where('created_at', '>=', today())->count() }}
+                                {{ $reports->filter(function($report) { return $report->itSupports->contains('id', auth()->id()); })->count() }}
                             </div>
                         </div>
                         <div class="col-auto">
@@ -150,8 +138,16 @@
                     </thead>
                     <tbody>
                         @forelse ($reports as $report)
-                            <tr>
-                                <td>{{ $report->id }}</td>
+                            @php
+                                $isMyReport = $report->itSupports->contains('id', auth()->id());
+                            @endphp
+                            <tr class="{{ $isMyReport ? 'table-info' : '' }}">
+                                <td>
+                                    {{ $report->id }}
+                                    @if($isMyReport)
+                                        <i class="fas fa-check text-success ml-1" title="Report yang Anda ambil"></i>
+                                    @endif
+                                </td>
                                 <td>
                                     <span class="font-weight-bold text-primary">{{ $report->report_code }}</span>
                                 </td>
@@ -168,10 +164,16 @@
                                     @elseif ($report->status === 'accepted')
                                         <span class="badge badge-success">
                                             <i class="fas fa-check mr-1"></i>Accepted
+                                            @if($isMyReport)
+                                                <br><small class="text-muted">Oleh Anda</small>
+                                            @endif
                                         </span>
                                     @elseif ($report->status === 'completed')
                                         <span class="badge badge-secondary">
                                             <i class="fas fa-check-double mr-1"></i>Completed
+                                            @if($isMyReport)
+                                                <br><small class="text-muted">Oleh Anda</small>
+                                            @endif
                                         </span>
                                     @endif
                                 </td>
@@ -227,3 +229,17 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+$(document).ready(function() {
+    $('#dataTable').DataTable({
+        "language": {
+            "url": "//cdn.datatables.net/plug-ins/1.10.24/i18n/Indonesian.json"
+        },
+        "order": [[ 6, "desc" ]], // Sort by date column (index 6) descending
+        "pageLength": 25
+    });
+});
+</script>
+@endpush

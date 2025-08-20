@@ -43,13 +43,13 @@
                     <form action="{{ route('superadmin.branch.store') }}" method="POST" class="mb-4">
                         @csrf
                         <div class="row">
-                            <div class="col-md-5">
+                            <div class="col-md-4">
                                 <input type="text" name="name" class="form-control" placeholder="Nama cabang baru..." required>
                                 @error('name')
                                     <small class="text-danger">{{ $message }}</small>
                                 @enderror
                             </div>
-                            <div class="col-md-4">
+                            <div class="col-md-3">
                                 <select name="category" class="form-control" required>
                                     <option value="">Pilih Kategori</option>
                                     <option value="SJM">SJM</option>
@@ -60,8 +60,14 @@
                                 @enderror
                             </div>
                             <div class="col-md-3">
-                                <button type="submit" class="btn btn-success btn-block">
-                                    <i class="fas fa-plus"></i> Tambah Cabang
+                                <input type="text" name="branch_code" class="form-control" placeholder="Kode cabang (contoh: CBR)" maxlength="10">
+                                @error('branch_code')
+                                    <small class="text-danger">{{ $message }}</small>
+                                @enderror
+                            </div>
+                            <div class="col-md-2">
+                                <button type="submit" class="btn btn-primary btn-block">
+                                    <i class="fas fa-plus"></i> Tambah
                                 </button>
                             </div>
                         </div>
@@ -75,6 +81,7 @@
                                     <th>No</th>
                                     <th>Nama Cabang</th>
                                     <th>Kategori</th>
+                                    <th>Kode Cabang</th>  <!-- Tambahkan ini -->
                                     <th>Jumlah Laporan</th>
                                     <th>Aksi</th>
                                 </tr>
@@ -85,44 +92,35 @@
                                         <td>{{ $index + 1 }}</td>
                                         <td>{{ $location->name }}</td>
                                         <td>
-                                            <span class="badge badge-{{ ($location->category ?? 'Non SJM') == 'SJM' ? 'primary' : 'secondary' }}">
+                                            <span class="badge badge-{{ $location->category == 'SJM' ? 'primary' : 'secondary' }}">
                                                 {{ $location->category ?? 'Non SJM' }}
                                             </span>
                                         </td>
                                         <td>
-                                            <span class="badge badge-info">
-                                                {{ \DB::table('reports')
-                                                    ->where('location_id', $location->id)
-                                                    ->count() }}
-                                            </span>
+                                            <code>{{ $location->branch_code ?? '-' }}</code>
                                         </td>
+                                        <td>{{ $location->reports->count() }}</td>
                                         <td>
-                                            <!-- Tombol Edit -->
-                                            <button type="button" class="btn btn-sm btn-warning mr-1" data-toggle="modal" data-target="#editBranchModal{{ $location->id }}">
-                                                <i class="fas fa-edit"></i>
+                                            <button type="button" class="btn btn-warning btn-sm" data-toggle="modal" data-target="#editBranchModal{{ $location->id }}">
+                                                <i class="fas fa-edit"></i> Edit
                                             </button>
-                                            
-                                            @if($location->reports()->count() == 0)
-                                                <form action="{{ route('superadmin.branch.delete', $location->id) }}" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus cabang ini?')">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="btn btn-sm btn-danger">
-                                                        <i class="fas fa-trash"></i>
-                                                    </button>
-                                                </form>
-                                            @else
-                                                <span class="text-muted">Tidak dapat dihapus</span>
-                                            @endif
+                                            <form action="{{ route('superadmin.branch.delete', $location->id) }}" method="POST" style="display: inline-block;" onsubmit="return confirm('Apakah Anda yakin ingin menghapus cabang ini?')">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-danger btn-sm">
+                                                    <i class="fas fa-trash"></i> Hapus
+                                                </button>
+                                            </form>
                                         </td>
                                     </tr>
 
                                     <!-- Modal Edit Cabang -->
-                                    <div class="modal fade" id="editBranchModal{{ $location->id }}" tabindex="-1" role="dialog" aria-labelledby="editBranchModalLabel{{ $location->id }}" aria-hidden="true">
+                                    <div class="modal fade" id="editBranchModal{{ $location->id }}" tabindex="-1" role="dialog">
                                         <div class="modal-dialog" role="document">
                                             <div class="modal-content">
                                                 <div class="modal-header">
-                                                    <h5 class="modal-title" id="editBranchModalLabel{{ $location->id }}">Edit Cabang</h5>
-                                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                                                    <h5 class="modal-title">Edit Cabang</h5>
+                                                    <button type="button" class="close" data-dismiss="modal">
                                                         <span aria-hidden="true">&times;</span>
                                                     </button>
                                                 </div>
@@ -140,6 +138,11 @@
                                                                 <option value="SJM" {{ ($location->category ?? 'Non SJM') == 'SJM' ? 'selected' : '' }}>SJM</option>
                                                                 <option value="Non SJM" {{ ($location->category ?? 'Non SJM') == 'Non SJM' ? 'selected' : '' }}>Non SJM</option>
                                                             </select>
+                                                        </div>
+                                                        <div class="form-group">
+                                                            <label for="branchCode{{ $location->id }}">Kode Cabang</label>
+                                                            <input type="text" class="form-control" id="branchCode{{ $location->id }}" name="branch_code" value="{{ $location->branch_code }}" placeholder="Contoh: CBR" maxlength="10">
+                                                            <small class="form-text text-muted">Kode cabang akan digunakan dalam nomor surat (opsional)</small>
                                                         </div>
                                                     </div>
                                                     <div class="modal-footer">

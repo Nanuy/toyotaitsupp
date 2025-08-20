@@ -57,6 +57,12 @@ class Report extends Model
         return $this->itSupports();
     }
 
+    // ✅ Method reportUsers untuk mendapatkan relasi dengan pivot data
+    public function reportUsers()
+    {
+        return $this->hasMany(ReportUser::class, 'report_id');
+    }
+
     // ✅ Relasi ke detail laporan
     public function details()
     {
@@ -67,6 +73,12 @@ class Report extends Model
     public function signatures()
     {
         return $this->hasMany(Signature::class, 'report_id');
+    }
+
+    // Tambahkan relasi ke inspection
+    public function inspection()
+    {
+        return $this->hasOne(Inspection::class);
     }
 
     // ✅ Method helper untuk mendapatkan signature berdasarkan role
@@ -191,9 +203,4 @@ class Report extends Model
         return $this->surat_jalan_date ? $this->surat_jalan_date->format('d/m/Y') : null;
     }
     
-    // Tambahkan method ini di dalam class Report
-    public function inspection()
-    {
-        return $this->hasOne(Inspection::class);
-    }
 }

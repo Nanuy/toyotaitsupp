@@ -9,7 +9,7 @@ class Location extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name', 'category'];
+    protected $fillable = ['name', 'category', 'branch_code'];
     
     // Nonaktifkan timestamps karena tabel hanya memiliki id dan name
     public $timestamps = false;

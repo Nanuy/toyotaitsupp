@@ -223,12 +223,7 @@
         @endif
     </div>
 
-    <div class="d-flex justify-content-between">
-                                <a href="{{ route('report.public') }}" class="btn btn-secondary btn-icon-split">
-                                    <span class="icon text-white-50"><i class="fa-solid fa-arrow-left"></i></span>
-                                    <span class="text">Kembali</span>
-                                </a>
-    </div>
+ 
 
     <!-- Bootstrap JS -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>

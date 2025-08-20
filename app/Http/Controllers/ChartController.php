@@ -36,8 +36,9 @@ class ChartController extends Controller
     {
         $locations = Location::orderBy('name')->get();
         $items = Item::orderBy('name')->get();
+        $itSupports = \App\Models\User::where('role', 'it_supp')->orderBy('name')->get();
         
-        return view('chart.perangkat', compact('locations', 'items'));
+        return view('chart.perangkat', compact('locations', 'items', 'itSupports'));
     }
 
     /**

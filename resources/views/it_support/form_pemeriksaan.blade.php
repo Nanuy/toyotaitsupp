@@ -60,24 +60,23 @@
         </h6>
     </div>
     <div class="card-body">
-        <form action="{{ route('report.update-inspection', $report->id) }}" method="POST">
-            @csrf
+        <form method="POST" action="{{ route('report.store-inspection', $report->id) }}">
             @method('PUT')
+            @csrf
+            
+            <div class="form-group mb-3">
+                <label class="form-label">Merek/Tipe <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" name="merek_tipe" 
+                       value="{{ $report->inspection->merek_tipe ?? '' }}" 
+                       placeholder="Contoh: HP LaserJet Pro" required>
+            </div>
             
             <div class="row">
                 <div class="col-md-6">
                     <div class="form-group mb-3">
-                        <label class="form-label">Merek / Tipe <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" name="merek_tipe" 
-                               value="{{ $report->merek_tipe }}" 
-                               placeholder="Contoh: All BP" required>
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="form-group mb-3">
                         <label class="form-label">Dampak Ditimbulkan <span class="text-danger">*</span></label>
                         <textarea class="form-control" name="dampak_ditimbulkan" rows="2" 
-                                  placeholder="Contoh: Susah absen" required>{{ $report->dampak_ditimbulkan }}</textarea>
+                                  placeholder="Contoh: Susah absen" required>{{ $report->inspection->dampak_ditimbulkan ?? '' }}</textarea>
                     </div>
                 </div>
             </div>
@@ -87,14 +86,14 @@
                     <div class="form-group mb-3">
                         <label class="form-label">Tindakan Yang Dilakukan <span class="text-danger">*</span></label>
                         <textarea class="form-control" name="tindakan_dilakukan" rows="3" 
-                                  placeholder="Contoh: Laporan masuk, Pengadaan ms office baru" required>{{ $report->tindakan_dilakukan }}</textarea>
+                                  placeholder="Contoh: Laporan masuk, Pengadaan ms office baru" required>{{ $report->inspection->tindakan_dilakukan ?? '' }}</textarea>
                     </div>
                 </div>
                 <div class="col-md-6">
                     <div class="form-group mb-3">
                         <label class="form-label">Rekomendasi Teknis <span class="text-danger">*</span></label>
                         <textarea class="form-control" name="rekomendasi_teknis" rows="2" 
-                                  placeholder="Contoh: Pembelian Mesin absen baru" required>{{ $report->rekomendasi_teknis }}</textarea>
+                                  placeholder="Contoh: Pembelian Mesin absen baru" required>{{ $report->inspection->rekomendasi_teknis ?? '' }}</textarea>
                     </div>
                 </div>
             </div>
@@ -102,7 +101,7 @@
             <div class="form-group mb-4">
                 <label class="form-label">Spesifikasi Pengadaan <span class="text-danger">*</span></label>
                 <input type="text" class="form-control" name="spesifikasi_pengadaan" 
-                       value="{{ $report->spesifikasi_pengadaan }}" 
+                       value="{{ $report->inspection->spesifikasi_pengadaan ?? '' }}" 
                        placeholder="Contoh: Solution X903" required>
             </div>
             
@@ -119,7 +118,7 @@
 </div>
 
 {{-- Tombol Generate Surat (jika data sudah lengkap) --}}
-@if($report->merek_tipe && $report->dampak_ditimbulkan && $report->tindakan_dilakukan && $report->rekomendasi_teknis && $report->spesifikasi_pengadaan)
+@if($report->inspection && $report->inspection->merek_tipe && $report->inspection->dampak_ditimbulkan && $report->inspection->tindakan_dilakukan && $report->inspection->rekomendasi_teknis && $report->inspection->spesifikasi_pengadaan)
 <div class="card mt-4">
     <div class="card-body text-center">
         <h6 class="mb-3">Data pemeriksaan sudah lengkap!</h6>

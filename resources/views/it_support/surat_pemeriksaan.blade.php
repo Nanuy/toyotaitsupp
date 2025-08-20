@@ -2,26 +2,35 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <title>Berita Acara Pemeriksaan Perangkat IT</title>
+    <title>Surat Pemeriksaan Perangkat IT</title>
     <style>
         body {
             font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
             font-size: 12px;
             line-height: 1.4;
-            margin: 20px;
         }
         .header {
             text-align: center;
             margin-bottom: 30px;
+            border-bottom: 2px solid #000;
+            padding-bottom: 20px;
         }
         .logo {
-            width: 80px;
+            max-width: 150px;
             height: auto;
             margin-bottom: 10px;
         }
         .company-name {
+            font-size: 18px;
             font-weight: bold;
+            color: #d32f2f;
+            margin: 10px 0;
+        }
+        .company-subtitle {
             font-size: 14px;
+            color: #666;
             margin-bottom: 5px;
         }
         .subtitle {
@@ -71,12 +80,14 @@
     </style>
 </head>
 <body>
-    <div class="header">
-        <div class="company-name">SETIAJAYA TOYOTA</div>
-        <div class="subtitle">Authorized Toyota Dealer</div>
-    </div>
-
-    <div class="title">
+    
+    
+        <div style="flex-shrink: 0;">
+            <img src="{{ public_path('img/setiajaya-toyota-logo.jpeg') }}" alt="Setiajaya Toyota Logo" 
+                 style="max-width: 120px; height: auto;">
+        </div>
+        
+    <div class="title" style="text-align: center; font-size: 16px; font-weight: bold; margin: 10px 0;">
         BERITA ACARA PEMERIKSAAN PERANGKAT IT<br>
         NO : {{ $nomorSurat }}
     </div>
@@ -107,7 +118,7 @@
         <tr>
             <td>Merek / Tipe</td>
             <td>:</td>
-            <td>{{ $report->merek_tipe ?? '-' }}</td>
+            <td>{{ $report->inspection->merek_tipe ?? '-' }}</td>
         </tr>
         <tr>
             <td>Keluhan</td>
@@ -135,32 +146,22 @@
         <tr>
             <td>Dampak Ditimbulkan</td>
             <td>:</td>
-            <td>{{ $report->dampak_ditimbulkan ?? 'Susah absen' }}</td>
+            <td>{{ $report->inspection->dampak_ditimbulkan ?? 'Susah absen' }}</td>
         </tr>
         <tr>
             <td>Tindakan Yang Dilakukan</td>
             <td>:</td>
-            <td>
-                @if($report->tindakan_dilakukan)
-                    {{ $report->tindakan_dilakukan }}
-                @elseif($report->details && $report->details->count() > 0)
-                    @foreach($report->details as $detail)
-                        {{ $detail->tindakan }}@if(!$loop->last), @endif
-                    @endforeach
-                @else
-                    Sudah dilakukan format sdcard tetap masih tidak bisa
-                @endif
-            </td>
+            <td>{{ $report->inspection->tindakan_dilakukan ?? 'Sudah dilakukan format sdcard tetap masih tidak bisa' }}</td>
         </tr>
         <tr>
             <td>Rekomendasi Teknis</td>
             <td>:</td>
-            <td>{{ $report->rekomendasi_teknis ?? 'Pembelian Mesin absen baru' }}</td>
+            <td>{{ $report->inspection->rekomendasi_teknis ?? 'Pembelian Mesin absen baru' }}</td>
         </tr>
         <tr>
             <td>Spesifikasi Pengadaan</td>
             <td>:</td>
-            <td>{{ $report->spesifikasi_pengadaan ?? 'Solution X903' }}</td>
+            <td>{{ $report->inspection->spesifikasi_pengadaan ?? 'Solution X903' }}</td>
         </tr>
     </table>
 
@@ -173,6 +174,7 @@
     <table class="signature-section">
         <tr>
             <td width="50%" class="signature-box">
+                <br><br>
                 <p>Dibuat Oleh</p>
                 @php
                     $itSignature = $report->signatures->firstWhere('role', 'it_supp');

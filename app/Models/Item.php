@@ -10,7 +10,7 @@ class Item extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['name'];
+    protected $fillable = ['name', 'code']; // Added 'code' to fillable
     
     // Nonaktifkan timestamps karena tabel hanya memiliki id dan name
     public $timestamps = false;
@@ -18,6 +18,12 @@ class Item extends Model
     public function reports()
     {
         return $this->hasMany(Report::class);
+    }
+
+    // Relationship with Asset
+    public function assets()
+    {
+        return $this->hasMany(Asset::class);
     }
     
     // Method untuk menghitung jumlah laporan berdasarkan report_details
@@ -28,5 +34,11 @@ class Item extends Model
             ->where('report_details.item_id', $this->id)
             ->distinct('reports.id')
             ->count('reports.id');
+    }
+
+    // Static method to get item by code
+    public static function getByCode($code)
+    {
+        return self::where('code', $code)->first();
     }
 }

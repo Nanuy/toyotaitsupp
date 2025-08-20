@@ -9,21 +9,20 @@ return new class extends Migration
     /**
      * Run the migrations.
      */
-    public function up()
-{
-    Schema::table('reports', function (Blueprint $table) {
-        $table->string('image')->nullable();
-    });
-}
-
+    public function up(): void
+    {
+        Schema::table('assets', function (Blueprint $table) {
+            $table->renameColumn('warranty_expiry', 'warranty_end');
+        });
+    }
 
     /**
      * Reverse the migrations.
      */
     public function down(): void
     {
-        Schema::table('reports', function (Blueprint $table) {
-            //
+        Schema::table('assets', function (Blueprint $table) {
+            $table->renameColumn('warranty_end', 'warranty_expiry');
         });
     }
 };

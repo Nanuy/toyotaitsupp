@@ -1,4 +1,4 @@
-@extends('master')
+@extends('layouts.itsupport')
 
 @section('content')
 <div class="container mt-5">
