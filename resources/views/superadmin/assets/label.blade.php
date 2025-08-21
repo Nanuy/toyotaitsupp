@@ -282,6 +282,13 @@
                 <span class="value">{{ ucfirst($asset->condition) }}</span>
             </div>
             
+            @if($asset->division)
+            <div class="row">
+                <span class="label">Divisi:</span>
+                <span class="value">{{ Str::limit($asset->division, 18) }}</span>
+            </div>
+            @endif
+            
             @if($asset->assigned_user)
             <div class="row">
                 <span class="label">Assigned User:</span>

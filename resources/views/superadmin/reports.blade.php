@@ -199,19 +199,21 @@
                                 </td>
                                 <td>{{ $report->created_at->format('d/m/Y H:i') }}</td>
                                 <td>
-                                    <a href="{{ route('superadmin.report.show', $report->id) }}" 
-                                       class="btn btn-sm btn-primary shadow-sm">
-                                        <i class="fas fa-eye fa-sm text-white-50 mr-1"></i>Detail
-                                    </a>
-                                    @if ($report->status === 'waiting')
-                                        <form action="{{ route('superadmin.report.accept', $report->id) }}" method="POST" class="d-inline">
-                                            @csrf
-                                            <button type="submit" class="btn btn-sm btn-success ml-1" 
-                                                    onclick="return confirm('Apakah Anda yakin ingin mengambil laporan ini?')">
-                                                <i class="fas fa-hand-paper fa-sm text-white-50 mr-1"></i>Ambil Report
-                                            </button>
-                                        </form>
-                                    @endif
+                                    <div class="btn-group" role="group">
+                                        <a href="{{ route('superadmin.report.show', $report->id) }}" 
+                                           class="btn btn-sm btn-primary">
+                                            <i class="fas fa-eye fa-sm text-white-50 mr-1"></i>Detail
+                                        </a>
+                                        @if ($report->status === 'waiting')
+                                            <form action="{{ route('superadmin.report.accept', $report->id) }}" method="POST" class="d-inline">
+                                                @csrf
+                                                <button type="submit" class="btn btn-sm btn-success" 
+                                                        onclick="return confirm('Apakah Anda yakin ingin mengambil laporan ini?')">
+                                                    <i class="fas fa-hand-paper fa-sm text-white-50 mr-1"></i>Ambil
+                                                </button>
+                                            </form>
+                                        @endif
+                                    </div>
                                 </td>
                             </tr>
                         @empty

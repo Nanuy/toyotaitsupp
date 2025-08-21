@@ -192,7 +192,29 @@
     </div>
 
     <div class="row" id="cabangWidgets">
-        <!-- Cards akan dimuat via AJAX -->
+        <!-- SJM Section -->
+        <div class="col-12 mb-3">
+            <h5 class="text-primary font-weight-bold">
+                <i class="fas fa-building mr-2"></i>Cabang SJM
+            </h5>
+        </div>
+        <div id="sjmWidgets" class="col-12">
+            <div class="row" id="sjmWidgetsRow">
+                <!-- SJM Cards akan dimuat via AJAX -->
+            </div>
+        </div>
+        
+        <!-- Non-SJM Section -->
+        <div class="col-12 mb-3 mt-4">
+            <h5 class="text-info font-weight-bold">
+                <i class="fas fa-building mr-2"></i>Cabang Non-SJM
+            </h5>
+        </div>
+        <div id="nonSjmWidgets" class="col-12">
+            <div class="row" id="nonSjmWidgetsRow">
+                <!-- Non-SJM Cards akan dimuat via AJAX -->
+            </div>
+        </div>
     </div>
 
     <!-- Loading Indicator -->
@@ -612,23 +634,27 @@ $(document).ready(function() {
     }
     
     function renderCabangWidgets(locations) {
-        let html = '';
+        let sjmHtml = '';
+        let nonSjmHtml = '';
         const colors = ['primary', 'success', 'info', 'warning', 'danger', 'secondary', 'dark', 'light'];
         
-        locations.forEach(function(location, index) {
+        // Separate SJM and Non-SJM locations
+        const sjmLocations = locations.filter(location => location.category === 'SJM');
+        const nonSjmLocations = locations.filter(location => location.category !== 'SJM');
+        
+        // Render SJM widgets
+        sjmLocations.forEach(function(location, index) {
             const colorClass = colors[index % colors.length];
-            const categoryBadge = location.category === 'SJM' ? 
-                '<span class="badge badge-success badge-sm">SJM</span>' : 
-                '<span class="badge badge-info badge-sm">Non SJM</span>';
             
-            html += `
+            sjmHtml += `
                 <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6 mb-4">
-                    <div class="card border-left-${colorClass} shadow h-100 py-2" style="background: linear-gradient(135deg, #17a2b8 0%, #20c997 100%); color: white;">
+                    <div class="card border-left-success shadow h-100 py-2" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white;">
                         <div class="card-body">
                             <div class="row no-gutters align-items-center">
                                 <div class="col mr-2">
                                     <div class="text-xs font-weight-bold text-white text-uppercase mb-1">
-                                        ${location.name} ${categoryBadge}
+                                        ${location.name}
+                                        <span class="badge badge-light badge-sm text-success ml-1">SJM</span>
                                     </div>
                                     <div class="h4 mb-0 font-weight-bold text-white">${location.total}</div>
                                     <div class="text-xs text-white-50">Record Count</div>
@@ -643,7 +669,53 @@ $(document).ready(function() {
             `;
         });
         
-        $('#cabangWidgets').html(html);
+        // Render Non-SJM widgets
+        nonSjmLocations.forEach(function(location, index) {
+            const colorClass = colors[index % colors.length];
+            
+            nonSjmHtml += `
+                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6 mb-4">
+                    <div class="card border-left-info shadow h-100 py-2" style="background: linear-gradient(135deg, #17a2b8 0%, #6f42c1 100%); color: white;">
+                        <div class="card-body">
+                            <div class="row no-gutters align-items-center">
+                                <div class="col mr-2">
+                                    <div class="text-xs font-weight-bold text-white text-uppercase mb-1">
+                                        ${location.name}
+                                        <span class="badge badge-light badge-sm text-info ml-1">Non SJM</span>
+                                    </div>
+                                    <div class="h4 mb-0 font-weight-bold text-white">${location.total}</div>
+                                    <div class="text-xs text-white-50">Record Count</div>
+                                </div>
+                                <div class="col-auto">
+                                    <i class="fas fa-building fa-2x text-white-50"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        // Update the HTML
+        $('#sjmWidgetsRow').html(sjmHtml);
+        $('#nonSjmWidgetsRow').html(nonSjmHtml);
+        
+        // Hide sections if no data
+        if (sjmLocations.length === 0) {
+            $('#sjmWidgets').prev().hide();
+            $('#sjmWidgets').hide();
+        } else {
+            $('#sjmWidgets').prev().show();
+            $('#sjmWidgets').show();
+        }
+        
+        if (nonSjmLocations.length === 0) {
+            $('#nonSjmWidgets').prev().hide();
+            $('#nonSjmWidgets').hide();
+        } else {
+            $('#nonSjmWidgets').prev().show();
+            $('#nonSjmWidgets').show();
+        }
     }
     
 
@@ -1345,7 +1417,7 @@ $(document).ready(function() {
         
         params.append('limit', '10'); // Limit to 10 recent reports
 
-        fetch(`/reports/widgets?${params.toString()}`, {
+        fetch(`/chart/widgets?${params.toString()}`, {
             headers: {
                 'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
                 'Accept': 'application/json'

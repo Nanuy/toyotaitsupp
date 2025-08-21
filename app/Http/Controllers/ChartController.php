@@ -94,9 +94,11 @@ class ChartController extends Controller
                 $reports->whereBetween('created_at', [$startDate . ' 00:00:00', $endDate . ' 23:59:59']);
                 Log::info('Date filter applied', ['start' => $startDate, 'end' => $endDate]);
             } else {
-                // Default to last 30 days if no date specified
-                $reports->where('created_at', '>=', now()->subDays(30));
-                Log::info('Default date filter applied (last 30 days)');
+                // Default to current month if no date specified
+                $startDate = now()->startOfMonth()->format('Y-m-d');
+                $endDate = now()->endOfMonth()->format('Y-m-d');
+                $reports->whereBetween('created_at', [$startDate . ' 00:00:00', $endDate . ' 23:59:59']);
+                Log::info('Default date filter applied (current month)', ['start' => $startDate, 'end' => $endDate]);
             }
     
             // Apply location filter
@@ -616,7 +618,9 @@ class ChartController extends Controller
         if ($startDate && $endDate) {
             $query->whereBetween('updated_at', [$startDate . ' 00:00:00', $endDate . ' 23:59:59']);
         } else {
-            $query->where('updated_at', '>=', now()->subDays(30));
+            $startDate = now()->startOfMonth()->format('Y-m-d');
+            $endDate = now()->endOfMonth()->format('Y-m-d');
+            $query->whereBetween('updated_at', [$startDate . ' 00:00:00', $endDate . ' 23:59:59']);
         }
 
         // Apply location filter
@@ -957,7 +961,9 @@ class ChartController extends Controller
                 $endDate . ' 23:59:59'
             ]);
         } else {
-            $query->where('updated_at', '>=', now()->subDays(30));
+            $startDate = now()->startOfMonth()->format('Y-m-d');
+            $endDate = now()->endOfMonth()->format('Y-m-d');
+            $query->whereBetween('updated_at', [$startDate . ' 00:00:00', $endDate . ' 23:59:59']);
         }
 
         if ($locationFilter) {

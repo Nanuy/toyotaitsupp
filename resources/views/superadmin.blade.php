@@ -76,12 +76,6 @@
                         <a class="collapse-item" href="{{ route('superadmin.manage.branches') }}">
                             <i class="fas fa-map-marker-alt"></i> Cabang
                         </a>
-                        <a class="collapse-item" href="{{ route('superadmin.items.create') }}">
-                            <i class="fas fa-plus-circle"></i> Input Code
-                        </a>
-                        <a class="collapse-item" href="{{ route('superadmin.items.index') }}">
-                            <i class="fas fa-edit"></i> Edit Code
-                        </a>
                     </div>
                 </div>
             </li>
